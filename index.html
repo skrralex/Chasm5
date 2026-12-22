@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHASM — Vertical Freefall</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-WpZcNs38.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CZGaLB0F.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="heat-vignette" class="heat-vignette"></div>
+      <div id="cloud-veil" class="cloud-veil"></div>
+      <div id="lightning-flash" class="lightning-flash"></div>
+      <div id="warn-left" class="edge-warn left hidden">◀ INCOMING</div>
+      <div id="warn-right" class="edge-warn right hidden">INCOMING ▶</div>
+
+      <!-- Minimalist Diegetic HUD matching Chasm Inspiration Picture 1 -->
+      <div id="hud" class="hud">
+        <div class="hud-top-left">
+          <div class="hud-metric">
+            <span id="depth-label" class="hud-label">ALTITUDE:</span>
+            <span id="depth-val" class="hud-value">120.0 km</span>
+            <span class="hud-arrow">▼</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-label">VELOCITY:</span>
+            <span id="vel-val" class="hud-value">48 m/s</span>
+          </div>
+          <div class="hud-metric hud-score-row">
+            <span class="hud-label">SCORE:</span>
+            <span id="score-val" class="hud-value">0</span>
+            <span id="combo-pill" class="combo-pill">x1</span>
+          </div>
+          <div class="suit-bars">
+            <div class="bar-group">
+              <span class="bar-label">SHIELD</span>
+              <div id="shield-pips" class="shield-pips">
+                <span class="pip on"></span>
+                <span class="pip on"></span>
+                <span class="pip on"></span>
+              </div>
+            </div>
+            <div class="bar-group">
+              <span class="bar-label">DASH</span>
+              <div class="dash-track"><div id="dash-fill" class="dash-fill"></div></div>
+            </div>
+            <div class="bar-group">
+              <span class="bar-label">TEMP</span>
+              <div class="heat-track"><div id="heat-fill" class="heat-fill"></div></div>
+              <span id="temp-val" class="temp-val">28°C</span>
+            </div>
+          </div>
+          <div id="graze-banner" class="graze-banner">NEAR MISS +100</div>
+        </div>
+
+        <div class="hud-top-right">
+          <div id="chapter-num" class="chapter-num">ACT I · LAYER I:</div>
+          <div id="chapter-name" class="chapter-name">LOW EARTH ORBIT</div>
+          <div id="route-pill" class="route-pill hidden">CRYO CHIMNEY ROUTE</div>
+          <div class="hud-controls-mini">
+            <button id="btn-gyro" class="mini-btn" title="Enable phone tilt gyroscope steering">
+              [G] Gyro: Off
+            </button>
+            <button id="btn-gyro-cal" class="mini-btn hidden" title="Recenter neutral phone tilt">
+              Recenter
+            </button>
+            <button id="btn-inspect" class="mini-btn" title="Orbit & inspect characters and GLB rocks">
+              [V] Inspect
+            </button>
+            <button id="btn-swap-char" class="mini-btn" title="Swap between Descender MK-IV and Casual Explorer">
+              [K] Suit: MK-IV
+            </button>
+            <button id="btn-debug" class="mini-btn" title="Open Debug Biome Visual Previewer">
+              [B] Biomes
+            </button>
+            <button id="btn-chapter" class="mini-btn" title="Jump to next chapter">
+              [C] Next Biome
+            </button>
+            <button id="btn-mute" class="mini-btn" title="Toggle wind audio">
+              [M] Audio: On
+            </button>
+            <span id="fps-val" class="fps-badge" title="Frames per second">-- FPS</span>
+          </div>
+        </div>
+
+        <!-- Chapter Transition Banner -->
+        <div id="chapter-toast" class="chapter-toast">
+          <div id="toast-num" class="toast-num">CHAPTER III</div>
+          <div id="toast-name" class="toast-name">THE HOLLOW CRUST</div>
+        </div>
+
+        <!-- Inspector Overlay (only visible in Suit/Asset Inspector mode) -->
+        <div id="inspect-bar" class="inspect-bar hidden">
+          <span>ASSET INSPECTOR · Drag to orbit · Scroll to zoom</span>
+          <div class="inspect-poses">
+            <button data-ipose="stand" class="ipose-btn active">Suit: Stand</button>
+            <button data-ipose="freefall" class="ipose-btn">Freefall</button>
+            <button data-ipose="glide" class="ipose-btn">Gliding</button>
+            <button data-ipose="dive" class="ipose-btn">Dive</button>
+            <button data-ipose="rocks" class="ipose-btn">All GLB Rocks (16)</button>
+          </div>
+          <button id="btn-resume-play" class="ipose-btn resume-btn">Back to Freefall [V]</button>
+        </div>
+
+        <!-- Bottom Compact Action Icons (Mobile & Desktop Friendly) -->
+        <div id="dive-hud" class="action-dock">
+          <button id="btn-dive" class="action-icon-btn dive-btn" title="Hold [SPACE] or press & hold to Dive">
+            <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+              <path d="M8 9 L16 17 L24 9 M8 17 L16 25 L24 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="action-tag">DIVE</span>
+            <span class="action-key">SPACE</span>
+          </button>
+
+          <button id="btn-dash" class="action-icon-btn dash-icon-btn" title="Press [SHIFT] or tap to Air-Dash">
+            <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+              <path d="M18 4 L8 17 H15 L13 28 L24 14 H17 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+            </svg>
+            <span class="action-tag">DASH</span>
+            <span class="action-key">SHIFT</span>
+          </button>
+
+          <button id="btn-cool" class="action-icon-btn cool-icon-btn" title="Press [E] or tap to Vent Suit Heat (-42%)">
+            <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+              <path d="M16 4 V28 M6 10 L26 22 M26 10 L6 22 M12 7 L16 10 L20 7 M12 25 L16 22 L20 25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="action-tag">VENT</span>
+            <span class="action-key">E</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Crash / Run Summary Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-kicker">DESCENT INTERRUPTED</div>
+          <h1 class="overlay-title">IMPACT AT <span id="final-depth">0 m</span></h1>
+          <div class="overlay-stats">
+            <div><span>SCORE</span><strong id="final-score">0</strong></div>
+            <div><span>CHAPTER</span><strong id="final-chapter">THE SUNKEN CANOPY</strong></div>
+            <div><span>TOP VELOCITY</span><strong id="final-vel">0 m/s</strong></div>
+            <div><span>RINGS / CRYSTALS</span><strong id="final-crystals">0 / 0</strong></div>
+          </div>
+          <button id="btn-restart" class="primary-btn">[R] DROP AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
